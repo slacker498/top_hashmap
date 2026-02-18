@@ -29,17 +29,17 @@ class HashMap {
         let bucketHead = this.array[this.hash(key)];
         if (!bucketHead) {
             const head = new LinkedList();
-            head.append(new Node(new Bucket(key, value)));
+            head.append(new Bucket(key, value));
             this.array[this.hash(key)] = head;
         } else {
             for (let i = 0; i < bucketHead.size(); i++) {
-                const bucket = bucketHead.at(i).value;
+                const bucket = bucketHead.at(i);
                 if (bucket.key == key) {
                     bucket.value = value;
                     break;
                 }
                 if (i == bucketHead.size() - 1) {
-                    bucketHead.append(new Node(new Bucket(key, value)));
+                    bucketHead.append(new Bucket(key, value));
                     break;
                 }
             }
@@ -50,26 +50,19 @@ class HashMap {
             this.capacity = 2 * this.capacity;
             let newArray = new Array(this.capacity);
 
-            // let oldArr = this.array.splice();
+            let oldArr = this.array.slice();
+            this.array = newArray;
 
-            for (let el of this.array) {
-                // if (linkedList) {
-                //     let curr = linkedList.headNode;
-                //     while (curr) {
-                //         let bucket = curr.value;
-                //         this.set(bucket.key, bucket.value)
-                //         curr = curr.next;
-                //     }
-                // }
-
-                if (el) {
-                    const key = el.head().value.key;
-                    newArray[this.hash(key)] = el;
+            for (let linkedList of oldArr) {
+                if (linkedList) {
+                    let curr = linkedList.headNode;
+                    while (curr) {
+                        let bucket = curr.value;
+                        this.set(bucket.key, bucket.value)
+                        curr = curr.next;
+                    }
                 }
             }
-
-            this.array = newArray;
-            
         }
     }
 
@@ -79,7 +72,7 @@ class HashMap {
         let bucketHead = this.array[this.hash(key)];
 
         for (let i = 0; i < bucketHead.size(); i++) {
-            const bucket = bucketHead.at(i).value;
+            const bucket = bucketHead.at(i);
             if (bucket.key == key) {
                 return bucket.value;
             }
@@ -94,7 +87,7 @@ class HashMap {
         let bucketHead = this.array[this.hash(key)];
 
         for (let i = 0; i < bucketHead.size(); i++) {
-            const bucket = bucketHead.at(i).value;
+            const bucket = bucketHead.at(i);
             if (bucket.key == key) {
                 return true;
             }
@@ -107,22 +100,25 @@ class HashMap {
         if (this.has(key)) {
             let bucketHead = this.array[this.hash(key)];
 
-            let currNode = bucketHead.head();
-            if (currNode.key = key) {
-                bucketHead.pop();
+            let currNode = bucketHead.headNode;
+            if (currNode.value.key == key) {
+                this.array[this.hash(key)].headNode = currNode.next;
                 return true;
             }
 
-            let prevNode = bucketHead.head();
-            currNode = bucketHead.head().next;
-            let afterNode = currNode.next;
+            let prevNode = bucketHead.headNode;
+            currNode = bucketHead.headNode.next;
+            let afterNode = (currNode)? currNode.next: null;
             
             while (currNode) {
                 let bucket = currNode.value;
                 if (bucket.key == key) {
+                    afterNode = currNode.next;
                     prevNode.next = afterNode;
                     break;
                 }
+                prevNode = currNode;
+                currNode = currNode.next;
             }
             return true;
         }
@@ -151,7 +147,7 @@ class HashMap {
             if (linkedList) {
                 let curr = linkedList.headNode;
                 while (curr) {
-                    keys.push(curr.value.value.key);
+                    keys.push(curr.value.key);
                     curr = curr.next;
                 }
             }
@@ -166,7 +162,7 @@ class HashMap {
             if (linkedList) {
                 let curr = linkedList.headNode;
                 while (curr) {
-                    values.push(curr.value.value.value);
+                    values.push(curr.value.value);
                     curr = curr.next;
                 }
             }
@@ -181,7 +177,7 @@ class HashMap {
             if (linkedList) {
                 let curr = linkedList.headNode;
                 while (curr) {
-                    const bucket = curr.value.value;
+                    const bucket = curr.value;
                     entries.push([bucket.key, bucket.value]);
                     curr = curr.next;
                 }
